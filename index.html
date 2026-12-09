@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101113">
+  <title>Bitácora · Aprender GDScript</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Bitácora GDScript">
+      <span class="brand-mark">g<span>.</span></span>
+      <span><strong>bitácora</strong><small>APRENDER GDSCRIPT</small></span>
+    </a>
+    <div class="side-label">CUADERNO</div>
+    <nav class="nav">
+      <button class="nav-link active" data-view="lessons"><span>01</span> Clases y explicaciones</button>
+      <button class="nav-link" data-view="answers"><span>02</span> Mis resoluciones</button>
+      <button class="nav-link" data-view="chats"><span>03</span> Chats completos</button>
+      <button class="nav-link" data-view="concepts"><span>04</span> Índice de conceptos</button>
+      <button class="nav-link" data-view="progress"><span>05</span> Progreso</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <span class="status-dot"></span><span>Godot 4.7.2</span><span class="local-tag">LOCAL</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">CUADERNO <span>/</span> <b id="crumb-current">CLASES</b></div>
+      <div class="top-actions">
+        <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Buscar en los 4 chats…" autocomplete="off"></label>
+        <button class="icon-button" id="theme-toggle" title="Cambiar tema" aria-label="Cambiar tema">◐</button>
+      </div>
+    </header>
+
+    <section class="page-heading">
+      <div>
+        <div class="eyebrow" id="eyebrow">TU RECORRIDO DE APRENDIZAJE</div>
+        <h1 id="page-title">Clases y explicaciones<span class="accent">.</span></h1>
+        <p id="page-description">Las explicaciones originales, en el orden en que fueron apareciendo.</p>
+      </div>
+      <div class="heading-meta"><span class="live-dot"></span> 4 CHATS IMPORTADOS <span class="meta-sep">·</span> <span id="entry-count">211 mensajes</span></div>
+    </section>
+
+    <div class="toolbar">
+      <div id="chat-filters" class="chat-filters"></div>
+      <div class="toolbar-actions"><button id="expand-all" class="text-button">Expandir todo</button><button id="collapse-all" class="text-button">Contraer todo</button></div>
+    </div>
+
+    <section id="view-lessons" class="view active">
+      <div class="section-bar"><span>EXPLICACIONES DEL ASISTENTE</span><span>ORDEN ORIGINAL ↑</span></div>
+      <div id="lesson-list" class="message-list"></div>
+    </section>
+
+    <section id="view-answers" class="view">
+      <div class="section-bar"><span>TUS MENSAJES Y CÓMO SE REVISARON</span><span><i class="legend-red"></i> PUNTO PARA REPASAR</span></div>
+      <div class="filter-row">
+        <button class="filter active" data-filter="all">Todas</button>
+        <button class="filter" data-filter="review">Para repasar</button>
+        <button class="filter" data-filter="note">Dudas / aclaraciones</button>
+        <button class="filter" data-filter="correct">Correctas / restantes</button>
+      </div>
+      <div id="answer-list" class="answer-list"></div>
+    </section>
+
+    <section id="view-chats" class="view">
+      <div class="section-bar"><span>HISTORIAL COMPLETO</span><span>USUARIO + ASISTENTE</span></div>
+      <div class="archive-note">Esta vista conserva todos los mensajes recuperados del Markdown. Los chats 1, 2 y 3 pueden repetir al inicio algún mensaje de continuidad del chat anterior porque así aparece en la exportación original.</div>
+      <div id="chat-list" class="message-list"></div>
+    </section>
+
+    <section id="view-concepts" class="view">
+      <div class="section-bar"><span>REFERENCIA RÁPIDA</span><span>CONSULTA RÁPIDA</span></div>
+      <div id="concept-list" class="concept-grid"></div>
+    </section>
+
+    <section id="view-progress" class="view">
+      <div class="section-bar"><span>ESTADO ACTUAL</span><span>AL CIERRE DEL CHAT 3</span></div>
+      <div class="progress-card">
+        <div class="progress-number">03<span> / 04</span></div>
+        <div><h2>Fundamentos, arrays y funciones</h2><p>El archivo incluye los chats 0, 1, 2 y 3. El cuarto chat todavía está en curso y se incorporará cuando lo compartas terminado.</p></div>
+      </div>
+      <div class="progress-columns">
+        <article><span class="eyebrow">TEMAS TRABAJADOS</span><ul id="done-list"></ul></article>
+        <article><span class="eyebrow">PUNTO DE CONTINUIDAD</span><p id="next-step"></p></article>
+      </div>
+      <div class="notice"><strong>Cómo se conserva el material</strong><p>El historial se importó desde el Markdown adjunto. Las explicaciones y mensajes se conservan completos en las vistas de clases y chats. Las etiquetas rojas son una guía editorial para localizar errores conceptuales corregidos; no significan que toda la respuesta del usuario estuviera mal. Las dudas y los despistes se etiquetan aparte.</p></div>
+      <div class="download-row"><a href="historial_original.md" download>Descargar Markdown original ↗</a><span>Incluido también en esta carpeta.</span></div>
+    </section>
+
+    <footer><span>BITÁCORA GDSCRIPT · CHATS 0–3</span><span>UN PASO A LA VEZ <b>✳</b></span></footer>
+  </main>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
