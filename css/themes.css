@@ -1,0 +1,234 @@
+/* ==========================================================================
+   themes.css — tema claro.
+   Casi todo se resuelve cambiando las variables de base.css; aquí sólo se
+   ajustan los elementos que usan colores fijos en el tema oscuro.
+   Debe cargarse el último.
+   ========================================================================== */
+
+body.light {
+  color-scheme: light;
+
+  /* superficies */
+  --bg: #f4f5f1;
+  --bg-soft: #f8f9f6;
+  --panel: #ffffff;
+  --panel-2: #eceee9;
+  --line: #dfe2dc;
+  --line-soft: #e9ebe5;
+
+  /* texto */
+  --text: #20231f;
+  --muted: #747b73;
+  --soft: #555d54;
+
+  /* acentos */
+  --accent: #5b8123;
+  --accent-dim: #7d9a52;
+  --red: #c83737;
+  --green: #527d28;
+  --amber: #9c6d25;
+
+  /* estados y superficies derivadas */
+  --hover: #eceee9;
+  --active: #e9ece5;
+  --pill-bg: #edf0e8;
+  --pill-line: #dce1d6;
+  --code-bg: #edf0e8;
+  --code-text: #4b632e;
+  --pre-bg: #f1f3ed;
+  --pre-line: #dde1d7;
+  --pre-text: #35412d;
+  --quote-bg: #f2f5ec;
+  --quote-line: #93ad72;
+  --quote-text: #4b514a;
+  --table-head: #edf0e8;
+  /* mismos tintes de rol, calculados sobre #ffffff: verde al 10 %,
+     rojo al 8 % y ámbar al 9 % */
+  --tint-assistant: #eff2e9;
+  --tint-review: #fbefef;
+  --tint-note: #f6f2eb;
+
+  --warn-bg: #f7f2e6;
+  --warn-line: #e7ddc6;
+  --warn-text: #766b52;
+  --warn-strong: #705b2d;
+
+  --danger-bg: #fff0ef;
+  --danger-text: #a52d2d;
+  --note-bg: #faf3e5;
+  --note-text: #795c29;
+
+  /* resaltado GDScript sobre fondo claro (mismos matices, más oscuros) */
+  --tok-key: #c22f4e;
+  --tok-str: #7c6200;
+  --tok-fn: #1763c4;
+  --tok-type: #0f7a58;
+  --tok-num: #0d7a5f;
+  --tok-com: #8a8f95;
+  --tok-text: #35412d;
+  --tok-sym: #4b57b5;
+  --tok-node: #7c6200;
+}
+
+/* --- barra lateral ------------------------------------------------------ */
+
+.light .brand-mark {
+  background: linear-gradient(180deg, #ffffff, #f1f3ee);
+  border-color: #d7dbd2;
+}
+
+.light .side-label,
+.light .nav-num,
+.light .nav-count,
+.light .keys-hint,
+.light .local-tag {
+  color: #8a918a;
+}
+
+.light .local-tag {
+  border-color: #d5d9d0;
+}
+
+.light .status-dot {
+  box-shadow: 0 0 0 3px rgba(91, 129, 35, 0.15);
+}
+
+/* --- cabecera ----------------------------------------------------------- */
+
+.light .crumb {
+  color: #8b918b;
+}
+
+.light .crumb span {
+  color: #b6bbb4;
+}
+
+.light .crumb b {
+  color: #4c534b;
+}
+
+.light .search-icon,
+.light .search input::placeholder {
+  color: #8b918b;
+}
+
+.light kbd {
+  background: #ffffff;
+  border-color: #d8dcd3;
+  color: #5d645c;
+}
+
+/* --- encabezados y barras ------------------------------------------------ */
+
+.light .eyebrow,
+.light .heading-meta,
+.light .section-bar,
+.light .text-button,
+.light footer {
+  color: #7c837b;
+}
+
+.light .meta-sep {
+  color: #b6bbb4;
+}
+
+.light .text-button:hover {
+  color: var(--accent);
+}
+
+/* --- contenido de los mensajes ------------------------------------------- */
+
+.light .message-body {
+  color: #4b514a;
+}
+
+.light .message-body strong {
+  color: #252b24;
+}
+
+.light .message-body em {
+  color: #4f5a3c;
+}
+
+.light .message-body th {
+  color: #30362d;
+}
+
+.light .message-head::after {
+  background-image: linear-gradient(#6f766e, #6f766e),
+    linear-gradient(#6f766e, #6f766e);
+}
+
+.light .message-card:hover,
+.light .answer-card:hover {
+  border-color: #cdd2c9;
+}
+
+.light .role-pill {
+  background: var(--pill-bg);
+  border-color: var(--pill-line);
+  color: #4e5848;
+}
+
+.light .user .role-pill {
+  color: #4e5848;
+}
+
+.light .message-meta {
+  color: #868d85;
+}
+
+/* --- resoluciones -------------------------------------------------------- */
+
+.light .answer-content {
+  color: #3d443d;
+}
+
+.light .answer-card.review .answer-content {
+  color: #8e3434;
+}
+
+.light .feedback summary {
+  color: #597a30;
+}
+
+/* --- progreso y estadísticas --------------------------------------------- */
+
+.light .progress-number span,
+.light .stat span {
+  color: #7c837b;
+}
+
+.light .progress-columns li {
+  color: #4c534b;
+}
+
+.light .chat-seg {
+  background: var(--panel-2);
+  color: #8a918a;
+}
+
+.light .chat-seg.is-done {
+  background: rgba(91, 129, 35, 0.1);
+  border-color: rgba(91, 129, 35, 0.35);
+  color: var(--accent);
+}
+
+.light .download-row a {
+  border-bottom-color: rgba(91, 129, 35, 0.45);
+}
+
+/* --- barra de desplazamiento --------------------------------------------- */
+
+.light * {
+  scrollbar-color: #cbd0c6 transparent;
+}
+
+.light ::-webkit-scrollbar-thumb {
+  background: #cbd0c6;
+  border-color: var(--bg);
+}
+
+.light ::selection {
+  background: rgba(91, 129, 35, 0.2);
+}

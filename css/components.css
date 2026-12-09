@@ -1,0 +1,982 @@
+/* ==========================================================================
+   components.css — tarjetas de mensaje, resoluciones, conceptos, progreso
+   y todos los bloques de contenido que se generan desde JavaScript.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Tarjetas de mensaje (vistas «Clases» y «Chats completos»)
+   -------------------------------------------------------------------------- */
+
+/* Bento: mosaico de tarjetas que se acomodan al ancho disponible en vez
+   de una sola columna larga.
+   El reparto vertical lo hace JavaScript (js/app.js → reacomodar): cambia
+   grid-auto-rows a filas finas y le asigna a cada tarjeta las filas que
+   ocupa, de modo que una caja de distinta altura no deje un hueco debajo
+   y las siguientes suban a llenarlo. Si JS no llegara a ejecutarse, la
+   rejilla sigue funcionando con filas normales. */
+.message-list,
+.answer-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  /* «dense»: cuando una tarjeta ocupa dos columnas o hay huecos, la rejilla
+     vuelve atrás para rellenarlos con la siguiente tarjeta que quepa */
+  grid-auto-flow: row dense;
+  /* Cada tarjeta mide lo suyo: si no, una caja vecina se estiraría hasta la
+     altura de la tarjeta abierta y dejaría un vacío enorme dentro. */
+  align-items: start;
+  /* La separación vertical la pone el margen de cada tarjeta (abajo) y no
+     el «row-gap»: así, al redondear a filas finas, el hueco entre cajas
+     queda siempre entre 16 y 19 px en vez de entre 16 y 39. */
+  column-gap: 16px;
+  row-gap: 0;
+  padding-top: 18px;
+}
+
+.answer-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  column-gap: 18px;
+}
+
+.message-list > *,
+.answer-list > * {
+  margin-bottom: 16px;
+}
+
+/* la tarjeta abierta ocupa dos columnas (lo decide js/app.js) */
+.message-card.is-wide {
+  z-index: 1;
+}
+
+.message-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.message-card:hover {
+  border-color: #33383e;
+}
+
+/* el rol se insinúa con un velo de color en el fondo de la tarjeta: el
+   borde es igual en todas, así el mosaico no queda con franjas de color
+   pegadas al borde izquierdo */
+.message-card.assistant {
+  background: var(--tint-assistant);
+}
+
+.message-card.review {
+  background: var(--tint-review);
+}
+
+.message-card.note {
+  background: var(--tint-note);
+}
+
+
+.message-head {
+  position: relative;
+  display: block;
+  padding: 15px 46px 15px 17px;
+  cursor: pointer;
+  list-style: none;
+  transition: background 0.15s ease;
+}
+
+/* fila superior: rol · título · metadatos */
+.head-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* punto de color del rol, delante del título: es la marca que antes
+   llevaba el borde izquierdo, ahora en un sitio discreto */
+.head-row::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #59616a; /* gris: mensaje del usuario */
+}
+
+.message-card.assistant .head-row::before {
+  background: var(--green);
+}
+
+.message-card.review .head-row::before {
+  background: var(--red);
+}
+
+.message-card.note .head-row::before {
+  background: var(--amber);
+}
+
+.message-head::-webkit-details-marker {
+  display: none;
+}
+
+.message-head:hover {
+  background: var(--hover);
+}
+
+.role-pill {
+  flex: none;
+  padding: 4px 8px;
+  border: 1px solid var(--pill-line);
+  border-radius: 5px;
+  background: var(--pill-bg);
+  font: 9.5px var(--mono);
+  letter-spacing: 0.08em;
+  color: #aeb5bb;
+}
+
+.assistant .role-pill {
+  color: var(--green);
+}
+
+.user .role-pill {
+  color: #c5cbd0;
+}
+
+.review .role-pill {
+  color: var(--red);
+}
+
+.note .role-pill {
+  color: var(--amber);
+}
+
+.message-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* segunda línea: rol + fecha, modelo y chat. El título ocupa la primera
+   línea completa, sin competir con el pill ni con los metadatos. */
+.head-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 9px;
+  min-width: 0;
+}
+
+.message-meta {
+  min-width: 0;
+  font: 9.5px var(--mono);
+  color: #70777e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* vista previa del contenido dentro de la tarjeta cerrada: es lo que da
+   altura a las baldosas del bento y permite ojear sin abrir */
+.message-preview {
+  margin-top: 11px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: #9aa1a7;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.message-preview.is-code {
+  display: block;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--pre-line);
+  border-radius: 8px;
+  background: var(--pre-bg);
+  font: 11.5px/1.7 var(--mono);
+  color: var(--pre-text);
+  white-space: pre;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.message-card[open] .message-preview {
+  display: none;
+}
+
+/* indicador de expansión */
+.message-head::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 15px;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-2);
+  background-image: linear-gradient(#8b9299, #8b9299),
+    linear-gradient(#8b9299, #8b9299);
+  background-size: 9px 1.5px, 1.5px 9px;
+  background-position: center, center;
+  background-repeat: no-repeat;
+  transition: transform 0.2s ease, background-color 0.15s ease;
+}
+
+.message-card[open] .message-head::after {
+  background-image: linear-gradient(#8b9299, #8b9299);
+  transform: rotate(180deg);
+}
+
+.message-head:hover::after {
+  background-color: var(--active);
+}
+
+.message-body {
+  padding: 6px 24px 26px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.9;
+  letter-spacing: 0.003em;
+  color: #c9ced0;
+  overflow-wrap: anywhere;
+  animation: rise 0.22s ease both;
+  /* con la tarjeta ocupando todo el ancho, el texto se detiene en torno a
+     100 caracteres por línea: es el punto en el que se sigue leyendo sin
+     perder la línea de vuelta */
+  max-width: 100ch;
+}
+
+/* Al abrir, el texto no ocupa más que casi una pantalla: se lee dentro de
+   la tarjeta y la página no se estira hacia abajo. Al llegar al final del
+   contenido el desplazamiento sigue hacia la página. */
+.message-card[open] .message-body {
+  max-height: calc(100vh - 150px);
+  overflow-y: auto;
+}
+
+/* tipografía del contenido generado desde Markdown */
+.message-body h1,
+.message-body h2,
+.message-body h3,
+.message-body h4 {
+  margin: 24px 0 10px;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.message-body h1 {
+  font-size: 21px;
+}
+
+.message-body h2 {
+  font-size: 18px;
+}
+
+.message-body h3 {
+  font-size: 15px;
+}
+
+.message-body h4 {
+  font-size: 13.5px;
+}
+
+.message-body > :first-child {
+  margin-top: 18px;
+}
+
+.message-body p {
+  margin: 14px 0;
+}
+
+.message-body ul,
+.message-body ol {
+  margin: 14px 0;
+  padding-left: 26px;
+}
+
+.message-body li {
+  padding: 5px 0;
+}
+
+.message-body li::marker {
+  color: var(--accent-dim);
+}
+
+.message-body strong {
+  color: #f1f2ed;
+  font-weight: 600;
+}
+
+.message-body em {
+  color: #d8dcbf;
+}
+
+.message-body code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--code-bg);
+  font: 12px var(--mono);
+  color: var(--code-text);
+}
+
+/* --------------------------------------------------------------------------
+   Caja de código con resaltado GDScript (colores del editor de Godot 4)
+   -------------------------------------------------------------------------- */
+
+.code-box {
+  position: relative;
+  margin: 18px 0;
+  border: 1px solid var(--pre-line);
+  border-radius: 10px;
+  background: var(--pre-bg);
+  overflow: hidden;
+  animation: rise 0.2s ease both;
+}
+
+.code-lang {
+  padding: 7px 13px;
+  border-bottom: 1px solid var(--pre-line);
+  background: var(--panel-2);
+  font: 9.5px var(--mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #7d848a;
+}
+
+.code-box pre {
+  margin: 0;
+  padding: 14px 16px 15px;
+  overflow: auto;
+  /* la indentación se conserva tal cual */
+  white-space: pre;
+  tab-size: 4;
+}
+
+.code-box code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  background: transparent;
+  font: 12.5px/1.85 var(--mono);
+  color: var(--tok-text);
+}
+
+/* tokens del resaltador (js/highlight.js) */
+.tok-key { color: var(--tok-key); }
+.tok-str { color: var(--tok-str); }
+.tok-fn { color: var(--tok-fn); font-weight: 500; }
+.tok-type { color: var(--tok-type); }
+.tok-num { color: var(--tok-num); }
+.tok-com { color: var(--tok-com); font-style: italic; }
+.tok-sym { color: var(--tok-sym); }
+.tok-node { color: var(--tok-node); }
+.tok-const { color: var(--tok-num); }
+
+/* bloques de código sin etiqueta siguen existiendo por si acaso */
+.message-body > pre {
+  margin: 18px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--pre-line);
+  border-radius: 10px;
+  background: var(--pre-bg);
+  overflow: auto;
+  white-space: pre;
+  font: 12.5px/1.85 var(--mono);
+  color: var(--pre-text);
+}
+
+.message-body blockquote {
+  margin: 14px 0;
+  padding: 8px 15px;
+  border-left: 2px solid var(--quote-line);
+  background: var(--quote-bg);
+  color: var(--quote-text);
+}
+
+.message-body hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 22px 0;
+}
+
+.message-body table {
+  display: block;
+  width: 100%;
+  margin: 14px 0;
+  border-collapse: collapse;
+  font-size: 12px;
+  overflow: auto;
+}
+
+.message-body th,
+.message-body td {
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.message-body th {
+  background: var(--table-head);
+  color: #e1e5df;
+  font-weight: 500;
+}
+
+.message-body a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Resoluciones (vista «Mis resoluciones»)
+   -------------------------------------------------------------------------- */
+
+.answer-card {
+  padding: 19px 21px 21px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  transition: border-color 0.15s ease;
+  overflow: hidden;
+}
+
+.answer-card:hover {
+  border-color: #33383e;
+}
+
+/* mismo tratamiento que en las demás tarjetas: velo de color de fondo,
+   sin franja en el borde izquierdo */
+.answer-card.correct {
+  background: var(--tint-assistant);
+}
+
+.answer-card.review {
+  background: var(--tint-review);
+}
+
+.answer-card.note {
+  background: var(--tint-note);
+}
+
+/* la cabecera es el <summary> de la tarjeta: al clicar se pliega y se
+   despliega igual que en las demás vistas */
+.answer-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-right: 34px;
+  cursor: pointer;
+  list-style: none;
+  transition: background 0.15s ease;
+}
+
+.answer-top::-webkit-details-marker {
+  display: none;
+}
+
+.answer-top:hover {
+  background: var(--hover);
+}
+
+/* indicador + / − igual que en las tarjetas de las demás vistas */
+.answer-top::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-2);
+  background-image: linear-gradient(#8b9299, #8b9299),
+    linear-gradient(#8b9299, #8b9299);
+  background-size: 8px 1.5px, 1.5px 8px;
+  background-position: center, center;
+  background-repeat: no-repeat;
+  transition: transform 0.2s ease, background-color 0.15s ease;
+}
+
+.answer-card[open] .answer-top::after {
+  background-image: linear-gradient(#8b9299, #8b9299);
+  transform: rotate(180deg);
+}
+
+.answer-top:hover::after {
+  background-color: var(--active);
+}
+
+.answer-top h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* punto de color del estado, delante del título (mismo criterio que en
+   las tarjetas de mensajes) */
+.answer-top h3::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: #59616a; /* gris: registro sin incidencias */
+  vertical-align: middle;
+}
+
+.answer-card.correct .answer-top h3::before {
+  background: var(--green);
+}
+
+.answer-card.review .answer-top h3::before {
+  background: var(--red);
+}
+
+.answer-card.note .answer-top h3::before {
+  background: var(--amber);
+}
+
+.answer-status {
+  flex: none;
+  font: 9px var(--mono);
+  letter-spacing: 0.09em;
+  white-space: nowrap;
+}
+
+.answer-status.review {
+  color: var(--red);
+}
+
+.answer-status.note {
+  color: var(--amber);
+}
+
+.answer-status.correct {
+  color: var(--green);
+}
+
+.answer-question {
+  margin: 11px 0 7px;
+  font: 10px var(--mono);
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.answer-content {
+  font-size: 13.5px;
+  line-height: 1.85;
+  color: #d4d8d9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 420px;
+  overflow: auto;
+  padding-right: 4px;
+  /* misma medida de lectura que en las demás secciones */
+  max-width: 100ch;
+}
+
+.answer-content p,
+.answer-content ul,
+.answer-content ol {
+  white-space: normal;
+}
+
+.answer-content p {
+  margin: 12px 0;
+}
+
+.answer-content .code-box {
+  white-space: normal;
+}
+
+.answer-content .code-box pre,
+.answer-content > pre {
+  white-space: pre;
+}
+
+.answer-card.review .answer-content {
+  color: #ffd3d3;
+}
+
+/* resaltado dentro de las resoluciones */
+.answer-content .code-box {
+  margin: 14px 0;
+}
+
+.correction,
+.note-box {
+  margin-top: 13px;
+  padding: 11px 13px;
+  border-left: 2px solid var(--red);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.note-box {
+  border-left-color: var(--amber);
+  background: var(--note-bg);
+  color: var(--note-text);
+}
+
+.correction b,
+.note-box b {
+  font-weight: 600;
+}
+
+/* respuesta del asistente plegada dentro de una resolución */
+.feedback {
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+
+.feedback summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 11px;
+  color: #9eaa8d;
+  transition: color 0.15s ease;
+}
+
+.feedback summary::-webkit-details-marker {
+  display: none;
+}
+
+.feedback summary::before {
+  content: "+ ";
+  font-family: var(--mono);
+}
+
+.feedback[open] summary::before {
+  content: "− ";
+}
+
+.feedback summary:hover {
+  color: var(--accent);
+}
+
+.feedback .message-body {
+  padding: 6px 0 0;
+  border: 0;
+  font-size: 12.5px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Índice de conceptos
+   -------------------------------------------------------------------------- */
+
+.concept-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 17px;
+}
+
+.concept {
+  padding: 16px 17px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.concept:hover {
+  border-color: #3a4046;
+  transform: translateY(-1px);
+}
+
+.concept code {
+  font: 12px var(--mono);
+  color: var(--accent);
+}
+
+.concept p {
+  margin-top: 9px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+/* --------------------------------------------------------------------------
+   4. Progreso
+   -------------------------------------------------------------------------- */
+
+.progress-card {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-top: 18px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.progress-number {
+  font: 38px var(--mono);
+  letter-spacing: -0.06em;
+  color: var(--accent);
+}
+
+.progress-number span {
+  font-size: 14px;
+  color: #777e85;
+}
+
+.progress-card h2 {
+  margin: 3px 0 9px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.progress-card p,
+.progress-columns p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+/* barra de avance por chat */
+.chat-track {
+  display: flex;
+  gap: 6px;
+  margin-top: 18px;
+}
+
+.chat-seg {
+  flex: 1;
+  padding: 9px 4px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-2);
+  font: 10px var(--mono);
+  letter-spacing: 0.1em;
+  text-align: center;
+  color: #6d747a;
+}
+
+.chat-seg.is-done {
+  border-color: rgba(200, 243, 106, 0.35);
+  background: rgba(200, 243, 106, 0.1);
+  color: var(--accent);
+}
+
+.chat-seg.is-pending {
+  border-style: dashed;
+}
+
+/* estadísticas rápidas */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 13px;
+}
+
+.stat {
+  padding: 16px 17px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.stat b {
+  display: block;
+  font: 24px var(--mono);
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+
+.stat span {
+  display: block;
+  margin-top: 6px;
+  font: 9px var(--mono);
+  letter-spacing: 0.13em;
+  color: var(--muted);
+}
+
+.stat.is-highlight b {
+  color: var(--red);
+}
+
+.progress-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 13px;
+}
+
+.progress-columns article {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.progress-columns ul {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 9px;
+}
+
+.progress-columns li {
+  font-size: 12px;
+  color: #c3c8cb;
+}
+
+.progress-columns li::before {
+  content: "↗";
+  margin-right: 9px;
+  color: var(--accent);
+}
+
+.progress-columns p {
+  margin-top: 13px;
+}
+
+/* --------------------------------------------------------------------------
+   5. Avisos, descargas y estados vacíos
+   -------------------------------------------------------------------------- */
+
+.notice,
+.archive-note {
+  margin-top: 13px;
+  padding: 16px 18px;
+  border: 1px solid var(--warn-line);
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+}
+
+.notice strong {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--warn-strong);
+}
+
+.notice p {
+  margin-top: 8px;
+}
+
+.notice p,
+.archive-note {
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--warn-text);
+}
+
+.download-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.download-row a {
+  font: 11px var(--mono);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(200, 243, 106, 0.4);
+  padding-bottom: 2px;
+}
+
+.download-row a:hover {
+  border-bottom-color: var(--accent);
+}
+
+.empty {
+  padding: 44px 20px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  animation: rise 0.2s ease both;
+}
+
+.empty p {
+  margin-bottom: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   6. Adaptación a distintos tamaños de pantalla
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .concept-grid,
+  .progress-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .progress-card {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .message-head {
+    padding: 13px 44px 13px 13px;
+  }
+
+  .head-row {
+    gap: 9px;
+  }
+
+  .message-meta {
+    display: none;
+  }
+
+  .message-body {
+    padding: 2px 14px 18px;
+    font-size: 13px;
+  }
+
+  .answer-card {
+    padding: 15px;
+  }
+
+  .answer-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+  }
+
+  .answer-content {
+    max-height: 260px;
+  }
+
+  .chat-track {
+    flex-wrap: wrap;
+  }
+
+  .chat-seg {
+    flex: 1 1 40%;
+  }
+}

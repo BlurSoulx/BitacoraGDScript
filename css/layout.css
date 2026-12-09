@@ -1,0 +1,706 @@
+/* ==========================================================================
+   layout.css — barra lateral, cabecera, encabezado de página, barra de
+   herramientas y pie. Es decir: la arquitectura general de la página.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Barra lateral
+   -------------------------------------------------------------------------- */
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-w);
+  padding: 26px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-soft);
+  border-right: 1px solid var(--line);
+  z-index: 30;
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--text);
+  text-decoration: none;
+  margin-bottom: 44px;
+}
+
+.brand-mark {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #444a43;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #1a1e1c, #15171a);
+  font: 500 22px var(--mono);
+  color: var(--accent);
+}
+
+.brand-glyph {
+  font: 500 22px/1 var(--mono);
+  color: var(--accent);
+}
+
+.brand-glyph span {
+  color: var(--text);
+}
+
+.brand-text strong {
+  display: block;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+.brand-text small {
+  display: block;
+  font: 9px var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.side-label {
+  font: 10px var(--mono);
+  letter-spacing: 0.14em;
+  color: #646a70;
+  margin: 0 0 12px 10px;
+}
+
+.nav {
+  display: grid;
+  gap: 4px;
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 11px 12px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-link:hover {
+  background: var(--hover);
+  color: var(--soft);
+}
+
+.nav-link.active {
+  background: var(--active);
+  color: var(--text);
+}
+
+.nav-link.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.nav-num {
+  font: 10px var(--mono);
+  color: #60666c;
+  transition: color 0.15s ease;
+}
+
+.nav-link.active .nav-num {
+  color: var(--accent);
+}
+
+.nav-count {
+  margin-left: auto;
+  font: 10px var(--mono);
+  color: #5f656b;
+}
+
+.nav-link.active .nav-count {
+  color: #8d949a;
+}
+
+.keys-hint {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font: 10px var(--mono);
+  color: #5f656b;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 10px var(--mono);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(200, 243, 106, 0.13);
+}
+
+.local-tag {
+  margin-left: auto;
+  font: 8px var(--mono);
+  letter-spacing: 0.12em;
+  color: #6e747b;
+  border: 1px solid #353a3e;
+  padding: 4px 6px;
+  border-radius: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Contenedor principal
+   -------------------------------------------------------------------------- */
+
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* El contenido ocupa todo el ancho que queda a la derecha de la barra
+   lateral: no hay columna centrada ni tope de ancho, así cada sección
+   reparte el viewport completo. El único límite es la sangría lateral
+   (var(--pad)) para que nada pegue en los bordes. */
+.shell {
+  flex: 1;
+  width: 100%;
+  padding: 0 var(--pad);
+  display: flex;
+  flex-direction: column;
+}
+
+/* --------------------------------------------------------------------------
+   3. Cabecera superior
+   -------------------------------------------------------------------------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 68px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  /* sangría negativa para que la barra cubra el ancho completo del
+     contenedor, incluido el relleno lateral */
+  margin-inline: calc(-1 * var(--pad));
+  padding-inline: var(--pad);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.crumb {
+  font: 9px var(--mono);
+  letter-spacing: 0.14em;
+  color: #70767d;
+  white-space: nowrap;
+}
+
+.crumb span {
+  padding: 0 9px;
+  color: #454a50;
+}
+
+.crumb b {
+  color: #b7bdc3;
+  font-weight: 400;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  min-width: 268px;
+  padding: 0 6px 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.search:focus-within {
+  border-color: #4b5359;
+  background: var(--panel-2);
+}
+
+.search-icon {
+  font-size: 17px;
+  line-height: 1;
+  color: #737a80;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 12.5px;
+}
+
+.search input::placeholder {
+  color: #6e747b;
+}
+
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-kbd {
+  flex: none;
+}
+
+.search-count {
+  flex: none;
+  font: 10px var(--mono);
+  color: var(--accent);
+  background: rgba(200, 243, 106, 0.1);
+  border: 1px solid rgba(200, 243, 106, 0.28);
+  border-radius: 5px;
+  padding: 3px 6px;
+}
+
+.search-clear {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.search-clear[hidden] {
+  display: none;
+}
+
+.search-clear:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.icon-button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 15px;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.icon-button:hover {
+  color: var(--accent);
+  border-color: #4b5359;
+}
+
+/* --------------------------------------------------------------------------
+   4. Encabezado de la vista
+   -------------------------------------------------------------------------- */
+
+.page-heading {
+  padding: 46px 0 28px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.page-heading h1 {
+  margin: 12px 0 11px;
+  font-size: clamp(30px, 3.4vw, 40px);
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+}
+
+.page-heading p {
+  color: var(--muted);
+  font-size: 13px;
+  max-width: 62ch;
+}
+
+.heading-meta {
+  flex: none;
+  padding-bottom: 5px;
+  font: 10px var(--mono);
+  letter-spacing: 0.12em;
+  color: #777e85;
+  white-space: nowrap;
+}
+
+.meta-sep {
+  padding: 0 6px;
+  color: #444;
+}
+
+.live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* --------------------------------------------------------------------------
+   5. Barra de herramientas (filtros de chat y acciones)
+   -------------------------------------------------------------------------- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 26px;
+}
+
+.chat-filters,
+.toolbar-actions,
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.chat-filter,
+.filter {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.chat-filter:hover,
+.filter:hover {
+  color: var(--soft);
+  border-color: #3d434a;
+}
+
+.chat-filter.active,
+.filter.active {
+  color: var(--text);
+  background: var(--active);
+  border-color: #666d73;
+}
+
+.chat-filter .count,
+.filter .count {
+  margin-left: 5px;
+  font: 9px var(--mono);
+  color: #6d747a;
+}
+
+.chat-filter.active .count,
+.filter.active .count {
+  color: var(--accent);
+}
+
+.text-button {
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: #92989e;
+  font-size: 11px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.text-button:hover {
+  color: var(--accent);
+  background: var(--hover);
+}
+
+.toolbar-actions {
+  gap: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   6. Vistas y barras de sección
+   -------------------------------------------------------------------------- */
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+  animation: rise 0.28s ease both;
+}
+
+.section-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--line);
+  font: 10px var(--mono);
+  letter-spacing: 0.13em;
+  color: #777e85;
+}
+
+.filter-row {
+  padding-top: 16px;
+}
+
+.legend-red {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+/* --------------------------------------------------------------------------
+   7. Pie y utilidades flotantes
+   -------------------------------------------------------------------------- */
+
+footer {
+  margin-top: auto;
+  padding: 40px 0 24px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font: 10px var(--mono);
+  letter-spacing: 0.13em;
+  color: #626970;
+}
+
+footer b {
+  margin-left: 6px;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.to-top {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 40;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--soft);
+  font-size: 17px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+
+.to-top.show {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.to-top:hover {
+  color: var(--accent);
+  border-color: #4b5359;
+}
+
+/* --------------------------------------------------------------------------
+   8. Adaptación a distintos tamaños de pantalla
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1080px) {
+  :root {
+    --sidebar-w: 214px;
+  }
+
+  .sidebar {
+    padding: 24px 15px 18px;
+  }
+
+  .page-heading {
+    padding-top: 36px;
+  }
+
+  .heading-meta {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --sidebar-w: 0px;
+  }
+
+  .sidebar {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 13px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    overflow: visible;
+  }
+
+  .brand {
+    margin-bottom: 0;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    font-size: 18px;
+  }
+
+  .side-label,
+  .keys-hint,
+  .sidebar-bottom {
+    display: none;
+  }
+
+  .nav {
+    display: flex;
+    gap: 6px;
+    margin-top: 13px;
+    overflow-x: auto;
+    padding-bottom: 3px;
+  }
+
+  .nav-link {
+    white-space: nowrap;
+    padding: 9px 11px;
+    font-size: 11px;
+    gap: 0;
+  }
+
+  .nav-link.active::before {
+    top: auto;
+    bottom: 0;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    height: 2px;
+  }
+
+  .nav-num,
+  .nav-count {
+    display: none;
+  }
+
+  .main {
+    margin-left: 0;
+  }
+
+  .topbar {
+    height: auto;
+    min-height: 58px;
+    padding-block: 10px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .crumb {
+    display: none;
+  }
+
+  .top-actions {
+    width: 100%;
+  }
+
+  .search {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .search-kbd {
+    display: none;
+  }
+
+  .page-heading {
+    display: block;
+    padding: 30px 0 22px;
+  }
+
+  .page-heading h1 {
+    font-size: 29px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 18px;
+  }
+
+  .toolbar-actions {
+    display: none;
+  }
+
+  .section-bar {
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+  }
+
+  footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding-top: 30px;
+  }
+
+  .to-top {
+    right: 14px;
+    bottom: 14px;
+  }
+}
