@@ -30,10 +30,12 @@
   --active: #202328;
   --pill-bg: #24282d;
   --pill-line: #343a40;
-  --code-bg: #25292d;
+  /* código: fondos verdes oscuros (más oscuros que la tarjeta pero con
+     el mismo tono verde, nunca negro neutro) */
+  --code-bg: #27311f;
   --code-text: #d7e7bd;
-  --pre-bg: #0e1011;
-  --pre-line: #30353a;
+  --pre-bg: #171f12;
+  --pre-line: #33412a;
   --pre-text: #c8d5bd;
   --quote-bg: #1d211b;
   --quote-line: #788b54;
@@ -45,6 +47,32 @@
   --tint-assistant: #222724;
   --tint-review: #272022;
   --tint-note: #272623;
+
+  /* Tinte verde de la vista «Clases y explicaciones».
+     Son los mismos tonos de arriba (borde, panel de segundo nivel,
+     fondo de código…) desplazados hacia el verde del fondo de la
+     tarjeta, para que lo que hay dentro de la tarjeta no quede en gris
+     sino que siga la línea de la propia caja. Se usan en los bordes,
+     las líneas que separan el contenido, la cabecera de las cajas de
+     código, el índice lateral y el botón de plegar. */
+  --g-line: #323a2e;         /* borde de la tarjeta y separadores */
+  --g-line-hover: #414b39;   /* borde al pasar el cursor */
+  --g-line-soft: #2b3326;    /* bordes finos dentro del texto */
+  --g-panel-2: #1f241d;      /* cabeceras y cajas de segundo nivel */
+  --g-pre-bg: #171f12;       /* fondo de las cajas de código */
+  --g-pre-line: #33412a;     /* borde de las cajas de código */
+  --g-table-head: #212720;   /* cabecera de tabla */
+  --g-code-bg: #27311f;      /* fondo del código en línea */
+  --g-pill-bg: #232a21;      /* fondo de la etiqueta de rol */
+  --g-pill-line: #384130;
+  --g-hover: #1c2119;        /* fondo al pasar el cursor */
+  --g-active: #232921;       /* fondo del botón pulsado */
+  --g-icon: #8fa571;         /* trazo del botón + / − */
+  --g-muted: #8b9484;        /* texto discreto */
+  --g-soft: #bac0b1;         /* texto secundario */
+  --g-text: #cbd0c4;         /* cuerpo del texto */
+  --g-meta: #6f7a66;         /* fecha, modelo y chat */
+  --g-preview: #9ba493;      /* vista previa de la tarjeta cerrada */
 
   --warn-bg: #211e18;
   --warn-line: #4a402c;

@@ -33,10 +33,11 @@ body.light {
   --active: #e9ece5;
   --pill-bg: #edf0e8;
   --pill-line: #dce1d6;
-  --code-bg: #edf0e8;
+  /* código: mismos verdes que en el tema oscuro, aclarados */
+  --code-bg: #e9f1de;
   --code-text: #4b632e;
-  --pre-bg: #f1f3ed;
-  --pre-line: #dde1d7;
+  --pre-bg: #eff4e8;
+  --pre-line: #d7e2c9;
   --pre-text: #35412d;
   --quote-bg: #f2f5ec;
   --quote-line: #93ad72;
@@ -47,6 +48,28 @@ body.light {
   --tint-assistant: #eff2e9;
   --tint-review: #fbefef;
   --tint-note: #f6f2eb;
+
+  /* mismo grupo de tonos verdes del tema oscuro, calculados sobre el
+     fondo tintado #eff2e9: los bordes se oscurecen hacia el verde y
+     las superficies internas se aclaran en la misma dirección */
+  --g-line: #dce3d2;
+  --g-line-hover: #c9d4be;
+  --g-line-soft: #e3e9db;
+  --g-panel-2: #eaeee3;
+  --g-pre-bg: #eff4e8;
+  --g-pre-line: #d7e2c9;
+  --g-table-head: #e9eee2;
+  --g-code-bg: #e9f1de;
+  --g-pill-bg: #e9f0e0;
+  --g-pill-line: #d7e1cb;
+  --g-hover: #e9eee2;
+  --g-active: #e5ece0;
+  --g-icon: #5f7a45;
+  --g-muted: #6f7a66;
+  --g-soft: #4f5a45;
+  --g-text: #46503c;
+  --g-meta: #7c8873;
+  --g-preview: #8a9282;
 
   --warn-bg: #f7f2e6;
   --warn-line: #e7ddc6;

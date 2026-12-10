@@ -208,9 +208,10 @@
   overflow-y: hidden;
 }
 
-.message-card[open] .message-preview {
-  display: none;
-}
+/* Al abrirla la vista previa no desaparece de golpe: se encoge y se
+   oculta poco a poco con la animación de la sección 8, para que el alto
+   de la tarjeta no salte al empezar a crecer. */
+/* (ver «8. Animación de apertura y cierre de las tarjetas») */
 
 /* indicador de expansión */
 .message-head::after {
@@ -231,7 +232,7 @@
   transition: transform 0.2s ease, background-color 0.15s ease;
 }
 
-.message-card[open] .message-head::after {
+.message-card:is([open], .cerrando) .message-head::after {
   background-image: linear-gradient(#8b9299, #8b9299);
   transform: rotate(180deg);
 }
@@ -258,9 +259,114 @@
 /* Al abrir, el texto no ocupa más que casi una pantalla: se lee dentro de
    la tarjeta y la página no se estira hacia abajo. Al llegar al final del
    contenido el desplazamiento sigue hacia la página. */
-.message-card[open] .message-body {
+.message-card:is([open], .cerrando) .message-body {
   max-height: calc(100vh - 150px);
   overflow-y: auto;
+}
+
+/* ------------------------------------------------------ índice lateral */
+
+/* La columna derecha de la tarjeta abierta: el índice de títulos del
+   mensaje y su ficha. Sólo aparece cuando hay sitio de sobra; por debajo
+   de 1400px el texto sigue ocupando el ancho completo limitado a 100ch. */
+.message-rail {
+  display: none;
+}
+
+@media (min-width: 1400px) {
+  /* dos columnas: la de texto (como mucho 100ch) y el índice; si sobra
+     ancho, el conjunto queda centrado en vez de dejar un hueco a la
+     derecha de la tarjeta */
+  .message-card:is([open], .cerrando) .message-body {
+    max-width: none;
+    display: grid;
+    grid-template-columns: minmax(0, 100ch) minmax(240px, 300px);
+    column-gap: clamp(28px, 3vw, 48px);
+    justify-content: center;
+  }
+
+  /* queda pegado arriba mientras se recorre el texto de la tarjeta */
+  .message-card:is([open], .cerrando) .message-rail {
+    display: block;
+    position: sticky;
+    top: 6px;
+    align-self: start;
+  }
+}
+
+.rail-box {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel-2);
+}
+
+.rail-box + .rail-box {
+  margin-top: 12px;
+}
+
+.rail-label {
+  display: block;
+  margin-bottom: 9px;
+  font: 9px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.rail-toc {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rail-link {
+  width: 100%;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  font: 12px/1.5 var(--sans);
+  color: var(--soft);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.rail-link:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* los títulos de tercer nivel van sangrados y un poco más discretos */
+.rail-link.n3 {
+  padding-left: 18px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.rail-ficha {
+  margin: 0;
+}
+
+.rail-ficha > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  font: 10.5px var(--mono);
+}
+
+.rail-ficha dt {
+  color: var(--muted);
+}
+
+.rail-ficha dd {
+  margin: 0;
+  color: var(--soft);
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 /* tipografía del contenido generado desde Markdown */
@@ -290,7 +396,11 @@
   font-size: 13.5px;
 }
 
-.message-body > :first-child {
+/* el cuerpo lleva el texto dentro de un contenedor (para poder poner el
+   índice al lado): el primer elemento sólo recibe el margen cuando es
+   hijo directo del cuerpo o el primero del envoltorio, nunca éste */
+.message-body > :first-child:not(.message-text),
+.message-text > :first-child {
   margin-top: 18px;
 }
 
@@ -346,7 +456,8 @@
 .code-lang {
   padding: 7px 13px;
   border-bottom: 1px solid var(--pre-line);
-  background: var(--panel-2);
+  /* la cabecera sigue el fondo verde de la caja, en todas las vistas */
+  background: var(--g-panel-2);
   font: 9.5px var(--mono);
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -383,7 +494,8 @@
 .tok-const { color: var(--tok-num); }
 
 /* bloques de código sin etiqueta siguen existiendo por si acaso */
-.message-body > pre {
+.message-body > pre,
+.message-text > pre {
   margin: 18px 0;
   padding: 14px 16px;
   border: 1px solid var(--pre-line);
@@ -434,6 +546,55 @@
 .message-body a {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* Imágenes que trae el propio Markdown ([![descripción](imagen)](enlace)).
+   Se muestra la imagen y, debajo, el enlace tal como venía: se reutiliza
+   la descripción como texto y la URL que ya tenía el enlace. */
+.md-figure {
+  display: block;
+  margin: 16px 0;
+  max-width: min(470px, 100%);
+}
+
+.md-figure .md-fig-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-soft);
+}
+
+.md-figure .md-fig-link {
+  display: block;
+  margin-top: 7px;
+  font: 11.5px/1.6 var(--mono);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.md-figure .md-fig-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* si la imagen no se puede cargar (p. ej. sin conexión) se sustituye
+   por un aviso sencillo en vez del icono roto del navegador */
+.md-figure.is-broken .md-fig-img {
+  display: none;
+}
+
+.md-figure.is-broken::before {
+  content: "Imagen no disponible";
+  display: block;
+  padding: 15px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  font: 11.5px/1.6 var(--mono);
 }
 
 /* --------------------------------------------------------------------------
@@ -509,7 +670,7 @@
   transition: transform 0.2s ease, background-color 0.15s ease;
 }
 
-.answer-card[open] .answer-top::after {
+.answer-card:is([open], .cerrando) .answer-top::after {
   background-image: linear-gradient(#8b9299, #8b9299);
   transform: rotate(180deg);
 }
@@ -663,7 +824,7 @@
   font-family: var(--mono);
 }
 
-.feedback[open] summary::before {
+.feedback:is([open], .cerrando) summary::before {
   content: "− ";
 }
 
@@ -920,7 +1081,134 @@
 }
 
 /* --------------------------------------------------------------------------
-   6. Adaptación a distintos tamaños de pantalla
+   6. Tinte verde dentro de la vista «Clases y explicaciones»
+   -------------------------------------------------------------------------- */
+
+/* En esta vista todo lo que hay dentro de la tarjeta —borde, líneas que
+   separan el contenido, cabecera de las cajas de código, índice lateral y
+   botón de plegar— usa los tonos verdes (--g-…) en lugar de los grises
+   genéricos, de modo que la decoración sigue el verde del fondo de la
+   propia tarjeta. Las demás vistas se quedan con la paleta neutra. */
+
+/* borde de la tarjeta */
+#view-lessons .message-card {
+  border-color: var(--g-line);
+}
+
+#view-lessons .message-card:hover {
+  border-color: var(--g-line-hover);
+}
+
+#view-lessons .message-head:hover {
+  background: var(--g-hover);
+}
+
+/* botón + / − de la cabecera */
+#view-lessons .message-head::after {
+  border-color: var(--g-line);
+  background-color: var(--g-panel-2);
+  background-image: linear-gradient(var(--g-icon), var(--g-icon)),
+    linear-gradient(var(--g-icon), var(--g-icon));
+}
+
+#view-lessons .message-card:is([open], .cerrando) .message-head::after {
+  background-image: linear-gradient(var(--g-icon), var(--g-icon));
+}
+
+#view-lessons .message-head:hover::after {
+  background-color: var(--g-active);
+}
+
+/* etiqueta de rol, metadatos y vista previa */
+#view-lessons .role-pill {
+  background: var(--g-pill-bg);
+  border-color: var(--g-pill-line);
+}
+
+#view-lessons .message-meta {
+  color: var(--g-meta);
+}
+
+#view-lessons .message-preview {
+  color: var(--g-preview);
+}
+
+#view-lessons .message-preview.is-code {
+  background: var(--g-pre-bg);
+  border-color: var(--g-pre-line);
+}
+
+/* línea que separa la cabecera del cuerpo, y texto del mensaje */
+#view-lessons .message-body {
+  border-top-color: var(--g-line);
+  color: var(--g-text);
+}
+
+/* separadores internos: filete y bordes de tabla */
+#view-lessons .message-body hr {
+  border-top-color: var(--g-line-soft);
+}
+
+#view-lessons .message-body th,
+#view-lessons .message-body td {
+  border-color: var(--g-line-soft);
+}
+
+#view-lessons .message-body th {
+  background: var(--g-table-head);
+}
+
+/* código: caja con cabecera, cajas sueltas y código en línea */
+#view-lessons .code-box {
+  background: var(--g-pre-bg);
+  border-color: var(--g-pre-line);
+}
+
+#view-lessons .code-lang {
+  background: var(--g-panel-2);
+  border-bottom-color: var(--g-pre-line);
+  color: var(--g-muted);
+}
+
+#view-lessons .message-body > pre,
+#view-lessons .message-text > pre {
+  background: var(--g-pre-bg);
+  border-color: var(--g-pre-line);
+}
+
+#view-lessons .message-body code {
+  background: var(--g-code-bg);
+}
+
+/* índice lateral: cajas, rótulos y enlaces */
+#view-lessons .rail-box {
+  background: var(--g-panel-2);
+  border-color: var(--g-line);
+}
+
+#view-lessons .rail-label,
+#view-lessons .rail-link.n3,
+#view-lessons .rail-ficha dt {
+  color: var(--g-muted);
+}
+
+#view-lessons .rail-link,
+#view-lessons .rail-ficha dd {
+  color: var(--g-soft);
+}
+
+#view-lessons .rail-link:hover {
+  background: var(--g-hover);
+  color: var(--g-text);
+}
+
+/* estado vacío de la vista */
+#view-lessons .empty {
+  border-color: var(--g-line);
+}
+
+/* --------------------------------------------------------------------------
+   7. Adaptación a distintos tamaños de pantalla
    -------------------------------------------------------------------------- */
 
 @media (max-width: 900px) {
@@ -979,4 +1267,139 @@
   .chat-seg {
     flex: 1 1 40%;
   }
+}
+
+/* --------------------------------------------------------------------------
+   8. Animación de apertura y cierre de las tarjetas
+   -------------------------------------------------------------------------- */
+
+/* Las tarjetas son elementos <details>: al pulsar la cabecera el navegador
+   mostraba u ocultaba el contenido de golpe. El contenido de un <details>
+   vive dentro de un contenedor interno, ::details-content, y su altura se
+   anima aquí con «keyframes» para que la tarjeta crezca y se encoge de
+   forma suave (lo mismo con las resoluciones y con los desplegables de
+   comentarios). Se usan animaciones y no transiciones porque el navegador
+   recrea ese contenedor al cambiar <details> de estado y las transiciones
+   no llegan a arrancar. En navegadores sin ::details-content todo esto se
+   ignora y las tarjetas siguen abriéndose y cerrándose como siempre. */
+
+/* Las animaciones necesitan poder interpolar la altura hasta «auto»: de 0
+   al alto del contenido. Se hereda, así que cubre el contenedor de la
+   tarjeta y también la vista previa. */
+.message-card,
+.answer-card,
+.feedback {
+  interpolate-size: allow-keywords;
+}
+
+/* Siempre recortado: mientras la tarjeta crece o se encoge, el contenido
+   no debe pintarse fuera de su sitio. */
+.message-card::details-content,
+.answer-card::details-content,
+.feedback::details-content {
+  overflow: clip;
+}
+
+/* Cerrada: altura 0. El contenido ni se monta (el navegador lo oculta por
+   su cuenta), así que las más de cien tarjetas de la lista no cuestan nada
+   de dibujar. Con la tarjeta abierta, en cambio, no se toca la altura: se
+   queda en «auto», que es la que le da el propio <details>. */
+.message-card:not([open])::details-content,
+.answer-card:not([open])::details-content,
+.feedback:not([open])::details-content {
+  block-size: 0;
+}
+
+/* Al abrir: la tarjeta gana la clase [open], el navegador monta el
+   contenido y arranca el crecimiento desde 0 hasta su alto final. */
+@keyframes tarjeta-abre {
+  from {
+    block-size: 0;
+  }
+
+  to {
+    block-size: auto;
+  }
+}
+
+/* Al cerrar: el contenido dejaría de estar montado en cuanto la tarjeta
+   pierde [open], así que app.js la marca con la clase «cerrando» durante
+   los 340 ms que dura la animación y, mientras tanto, se vuelve a montar
+   (recortado a la altura que se veía) para poder encogerlo. */
+@keyframes tarjeta-cierra {
+  from {
+    block-size: auto;
+  }
+
+  to {
+    block-size: 0;
+  }
+}
+
+/* «both»: cuando termina, el valor final se queda guardado; si no, la
+   tarjeta volvería al estilo normal y el contenido colapsaría de golpe
+   justo al final de la animación. */
+.message-card[open]::details-content,
+.answer-card[open]::details-content,
+.feedback[open]::details-content {
+  animation: tarjeta-abre 0.34s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.message-card.cerrando::details-content,
+.answer-card.cerrando::details-content,
+.feedback.cerrando::details-content {
+  content-visibility: visible;
+  animation: tarjeta-cierra 0.34s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* El texto que crece dentro no debe fundirse al encogerse: se queda fijo y
+   sólo cambia de tamaño con la tarjeta. */
+.message-card.cerrando .message-body,
+.answer-card.cerrando .answer-content {
+  animation: none;
+}
+
+/* ------------------------------------------------ vista previa y cabecera */
+
+/* La vista previa sólo se ve con la tarjeta cerrada. Si desapareciera de
+   golpe al abrirla (o apareciera de golpe al cerrarla), el alto de la
+   tarjeta daría un salto justo cuando empieza la animación: así encoge y
+   crece al mismo tiempo que el contenido, y el conjunto baja y sube de
+   forma suave. Aquí sí sirven las transiciones, porque la vista previa es
+   un elemento normal (la de ::details-content no llega a arrancar). */
+.message-preview {
+  --plegado: 0.34s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    height var(--plegado),
+    margin-top var(--plegado),
+    padding-top var(--plegado),
+    padding-bottom var(--plegado),
+    border-top-width var(--plegado),
+    border-bottom-width var(--plegado),
+    opacity var(--plegado);
+}
+
+/* Al abrir manda ésta, que además retrasa visibility: la vista previa
+   sigue visible mientras se encoge y sólo se oculta del todo al terminar
+   (así desaparece también del árbol de accesibilidad). Al cerrar manda la
+   regla de arriba, sin retraso: reaparece enseguida y crece mientras la
+   tarjeta se encoge. */
+.message-card[open] .message-preview {
+  height: 0;
+  margin-top: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-top-width: 0;
+  border-bottom-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    height var(--plegado),
+    margin-top var(--plegado),
+    padding-top var(--plegado),
+    padding-bottom var(--plegado),
+    border-top-width var(--plegado),
+    border-bottom-width var(--plegado),
+    opacity var(--plegado),
+    visibility 0s 0.34s;
 }

@@ -44,7 +44,7 @@
       label: "PROGRESO",
       nav: "Progreso",
       title: "Progreso",
-      description: "Lo trabajado hasta el final del chat 3 y el punto para continuar.",
+      description: "Lo trabajado hasta el final del chat 4 y el punto para continuar.",
     },
   ];
 
@@ -76,6 +76,17 @@
     ["Recorrer arrays", "for elemento in array recorre los valores; for i in range(array.size()) permite usar índices para modificar posiciones."],
     ["break", "Termina inmediatamente el bucle actual y continúa con la instrucción posterior al bucle."],
     ["Indentación", "Determina qué instrucciones pertenecen al if o al bucle y cuáles se ejecutan después."],
+
+    /* --- chat 4 --- */
+    ["print() vs return", "print() muestra algo en la consola; return entrega un resultado a quien llamó a la función."],
+    ["Tipos de retorno", "-> bool, -> int y -> String declaran qué tipo devuelve la función; una función con tipo debe devolver en todos los caminos."],
+    ["Dictionary", "Colección de pares clave → valor. Se accede por la clave, inventario['Hierro'], en lugar de por posición."],
+    ["diccionario[clave] = valor", "Agrega una clave nueva o modifica la existente; no hace falta append() como en los Arrays."],
+    [".has() / .erase() en diccionarios", "has(clave) comprueba si la clave existe; erase(clave) elimina la entrada y su valor."],
+    ["Recorrer diccionarios", "for clave in diccionario recorre las claves; el valor se obtiene con diccionario[clave] en cada vuelta."],
+    ["enum", "Define un conjunto limitado de opciones con nombres; cada opción representa un valor entero (DISPONIBLE = 0…)."],
+    ["match", "Ejecuta el bloque que coincide con el valor de una variable: sólo la primera coincidencia, con _ como caso por defecto."],
+    ["const", "Constante cuyo valor no puede reasignarse. No limita el valor de las otras variables ni valida rangos."],
   ];
 
   const doneList = [
@@ -88,12 +99,17 @@
     "Recorridos, reemplazos, contadores y break",
     "has(), erase(), is_empty()",
     "Funciones reutilizables que reciben Arrays",
+    "return y tipos de retorno (bool, int, String)",
+    "Diccionarios: claves, valores, has(), erase() y recorridos",
+    "enum, match y el caso por defecto _",
+    "constantes (const) frente a variables",
   ];
 
   const nextStep =
-    "Chat 3 termina con una función agregar_material(inventario, recurso) que evita duplicados. " +
-    "El siguiente concepto anunciado en el historial es return: devolver información desde una función. " +
-    "El chat 4 todavía no está incluido.";
+    "Chat 4 avanza desde return hasta los diccionarios, enum, match y const. " +
+    "Se quedó en constantes, con un ejercicio pendiente: comprobar qué ocurre al intentar " +
+    "asignar VIDA_MAXIMA = 150. Siguen abiertos los fundamentos por practicar: clases y objetos, " +
+    "null y comprobaciones de tipos, señales (signals) y static.";
 
   const empty = {
     lessons: "No hay explicaciones que coincidan con la búsqueda.",

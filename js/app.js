@@ -97,6 +97,71 @@
     return `<div class="message-preview">${MD.escapeHtml(ex.text)}</div>`;
   }
 
+  /* ------------------------------------------------- índice lateral */
+
+  /** Posición de cada mensaje dentro de su chat («12 de 48»). Se calcula
+     una sola vez y se guarda en un mapa para no recorrer el libro en
+     cada tarjeta. */
+  let posiciones = null;
+  function posicionEnChat(m) {
+    if (!posiciones) {
+      posiciones = new Map();
+      const totales = new Map();
+      const contados = new Map();
+      book.messages.forEach((x) => {
+        totales.set(x.chat, (totales.get(x.chat) || 0) + 1);
+      });
+      book.messages.forEach((x) => {
+        const n = (contados.get(x.chat) || 0) + 1;
+        contados.set(x.chat, n);
+        posiciones.set(x, `${n} de ${totales.get(x.chat)}`);
+      });
+    }
+    return posiciones.get(m) || "";
+  }
+
+  /**
+   * Índice lateral de la tarjeta abierta.
+   * Le pega un id a cada título del mensaje (para poder saltar a él desde
+   * el índice) y devuelve el contenido ya identificado junto con el HTML
+   * de la columna derecha: el índice de títulos y la ficha del mensaje.
+   */
+  function railFor(m, cuerpo) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = cuerpo;
+
+    const titulos = Array.from(tmp.querySelectorAll("h2, h3"));
+    const enlaces = titulos.map((h, i) => {
+      h.id = `msg-${m.id}-${i}`;
+      return `<button type="button" class="rail-link n${h.tagName[1]}" data-ir="${h.id}">${MD.escapeHtml(h.textContent)}</button>`;
+    });
+
+    const indice = titulos.length
+      ? `<div class="rail-box">
+          <span class="rail-label">Contenido</span>
+          <nav class="rail-toc">${enlaces.join("")}</nav>
+        </div>`
+      : "";
+
+    const datos = [["Fecha", metaShort(m).split("·")[0].trim()]];
+    if (m.role === "response")
+      datos.push(["Modelo", (metaShort(m).split("·")[1] || "").trim()]);
+    datos.push(["Chat", `Chat ${m.chat}`]);
+    datos.push(["Posición", posicionEnChat(m)]);
+
+    const ficha = `<div class="rail-box">
+        <span class="rail-label">Ficha</span>
+        <dl class="rail-ficha">${datos
+          .map(([k, v]) => `<div><dt>${k}</dt><dd>${MD.escapeHtml(v)}</dd></div>`)
+          .join("")}</dl>
+      </div>`;
+
+    return {
+      html: tmp.innerHTML,
+      rail: `<aside class="message-rail">${indice}${ficha}</aside>`,
+    };
+  }
+
   function messageCard(m, forceOpen) {
     const role = m.role === "response" ? "ASISTENTE" : "USUARIO";
     const cls =
@@ -109,7 +174,8 @@
         : "user";
     // en los mensajes del usuario detectamos código suelto para mostrarlo
     // en caja de código; las respuestas ya vienen con \`\`\` etiquetadas
-    const body = MD.markdown(m.content, m.role !== "response");
+    const cuerpo = MD.markdown(m.content, m.role !== "response");
+    const { html, rail } = railFor(m, cuerpo);
     return `<details class="message-card ${cls}" ${forceOpen ? "open" : ""}>
       <summary class="message-head">
         <div class="head-row">
@@ -121,7 +187,7 @@
         </div>
         ${previewFor(m)}
       </summary>
-      <div class="message-body">${body}</div>
+      <div class="message-body"><div class="message-text">${html}</div>${rail}</div>
     </details>`;
   }
 
@@ -276,7 +342,7 @@
       answers: messages.filter((m) => m.role === "prompt").length,
       chats: messages.length,
       concepts: CONTENT.concepts.length,
-      progress: "3/4",
+      progress: "4/5",
     };
     $$(".nav-count").forEach((el) => {
       el.textContent = totals[el.dataset.count];
@@ -303,6 +369,13 @@
     renderChatFilters();
     if (state.view === "answers") renderAnswerFilters();
 
+    /* Sólo la vista activa se pinta; las demás listas se vacían. Si no,
+       sus tarjetas ocultas seguirían en el HTML con los mismos ids que
+       las visibles (los llevan los títulos del índice lateral). */
+    if (state.view !== "lessons") $("#lesson-list").innerHTML = "";
+    if (state.view !== "chats") $("#chat-list").innerHTML = "";
+    if (state.view !== "answers") $("#answer-list").innerHTML = "";
+
     if (state.view === "lessons") renderLessons();
     else if (state.view === "answers") renderAnswers();
     else if (state.view === "chats") renderChats();
@@ -317,9 +390,8 @@
   /* Las rejillas de tarjetas se reparten con filas finas: cada tarjeta
      indica cuántas filas ocupa según su altura, así una caja corta no deja
      un hueco debajo y las de abajo suben a llenarlo. Además, la tarjeta
-     que se abre ocupa dos columnas (hacia la derecha si le queda sitio,
-     hacia la izquierda si está en la última) para crecer en horizontal
-     en vez de empujar todo hacia abajo. */
+     que se abre se ancla a la fila en la que está y cubre todas las
+     columnas, en vez de bajar una fila y empujar todo hacia abajo. */
 
   const FILA = 4; // alto de cada fila fina, en px (más fino = hueco más parejo)
 
@@ -346,7 +418,14 @@
     });
 
     const ancha = list._ancha;
-    if (!ancha || !ancha.isConnected || !ancha.open) {
+    /* «cerrando» cuenta como abierta: mientras la tarjeta se encoge sigue
+       mostrando todo el contenido, así que si volviera a una sola columna
+       el texto se estrecharía en vertical. */
+    const visible =
+      ancha &&
+      ancha.isConnected &&
+      (ancha.open || ancha.classList.contains("cerrando"));
+    if (!visible) {
       list._ancha = null;
       return;
     }
@@ -545,8 +624,33 @@
     if (action) clearSearch();
   });
 
+  /* Un clic en el índice lateral salta al título correspondiente dentro
+     de la tarjeta abierta: el desplazamiento es doble (la página y el
+     cuerpo de la tarjeta), así que se lo dejamos al navegador. */
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest(".rail-link");
+    if (!btn) return;
+    const destino = document.getElementById(btn.dataset.ir);
+    if (destino) destino.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
   $("#theme-toggle").addEventListener("click", () =>
     applyTheme(document.body.classList.contains("light") ? "dark" : "light")
+  );
+
+  /* Si una imagen de un mensaje no se puede cargar (la exportación apunta
+     a servidores externos y puede no haber conexión), se marca la figura
+     para que muestre un aviso en vez del icono roto del navegador. Se
+     escucha en fase de captura porque los errores de imagen no burbujean. */
+  document.addEventListener(
+    "error",
+    (e) => {
+      const img = e.target;
+      if (!(img instanceof HTMLImageElement)) return;
+      const fig = img.closest(".md-figure");
+      if (fig) fig.classList.add("is-broken");
+    },
+    true
   );
 
   /** Tarjetas plegables de la vista activa: las dos clases de tarjeta. */
@@ -561,11 +665,62 @@
   });
 
   $("#collapse-all").addEventListener("click", () => {
-    tarjetasDeVista().forEach((d) => (d.open = false));
     const list = listaDeVista();
-    if (list) list._ancha = null;
+    const ancha = list && list._ancha;
+    /* la que estaba abierta se marca ya como «cerrando» para que, mientras
+       se anima el cierre, siga ocupando todas las columnas (el reloj lo
+       pone y quita marcarCierre); si no, el texto se estrecharía */
+    if (ancha && ancha.open) ancha.classList.add("cerrando");
+    tarjetasDeVista().forEach((d) => (d.open = false));
     programar(list);
   });
+
+  /* ------------------------------------------- animación de cierre */
+
+  /* Al abrir no hace falta nada: el CSS anima el crecimiento en cuanto la
+     tarjeta gana la clase [open]. Al cerrar, en cambio, el contenido del
+     <details> deja de estar montado en cuanto la tarjeta pierde [open] y
+     no queda nada que animar; por eso se la marca con la clase «cerrando»
+     durante los 400 ms que dura la animación, tiempo en el que el CSS
+     vuelve a montar el contenido y lo encoge. La clase se quita al
+     terminar o antes, si la tarjeta se vuelve a abrir. */
+  const relojesDeCierre = new WeakMap();
+
+  /* Quitar la marca cuando la tarjeta ya no se está cerrando (o cuando
+     termina la animación). */
+  function marcarCierre(tarjeta) {
+    if (!(tarjeta instanceof HTMLDetailsElement)) return;
+    const reloj = relojesDeCierre.get(tarjeta);
+    if (reloj) clearTimeout(reloj);
+    relojesDeCierre.delete(tarjeta);
+    tarjeta.classList.remove("cerrando");
+    if (tarjeta.open) return;
+    tarjeta.classList.add("cerrando");
+    relojesDeCierre.set(
+      tarjeta,
+      setTimeout(() => {
+        tarjeta.classList.remove("cerrando");
+        /* ya no ocupa todas las columnas: hay que volver a repartir la
+           rejilla como al abrir o cerrar con el ratón */
+        const list = tarjeta.closest("#lesson-list, #chat-list, #answer-list");
+        if (list) programar(list);
+      }, 400)
+    );
+  }
+
+  /* Señalar la cabecera que se va a plegar, ANTES de que el navegador
+     cambie el estado: si se esperara al evento «toggle» habría un fotograma
+     en el que el contenido ya ha desaparecido y la tarjeta salta. Se
+     comprueba además que el clic no vaya dirigido a un enlace o botón
+     dentro de la cabecera, porque ése no pliega nada; por si acaso, la
+     marca se retira sola si la tarjeta sigue abierta a los 600 ms. */
+  function marcarAntesDeClic(tarjeta) {
+    if (!tarjeta.open) return;
+    tarjeta.classList.add("cerrando");
+    setTimeout(() => {
+      if (tarjeta.open) tarjeta.classList.remove("cerrando");
+    }, 600);
+  }
 
   /* ------------------------------------------------ rejillas dinámicas */
 
@@ -579,9 +734,23 @@
        en la fase de captura. */
     list.addEventListener(
       "toggle",
-      () => programar(list),
+      (e) => {
+        marcarCierre(e.target);
+        programar(list);
+      },
       true
     );
+
+    /* Marca como «cerrando» la cabecera que se va a plegar con este clic
+       (ver «animación de cierre», más arriba). */
+    list.addEventListener("click", (e) => {
+      const resumen = e.target.closest("summary");
+      if (!resumen) return;
+      if (e.target.closest("a, button, input, select, textarea, label"))
+        return;
+      const tarjeta = resumen.closest("details");
+      if (tarjeta) marcarAntesDeClic(tarjeta);
+    });
 
     /* Sólo un clic del usuario decide qué tarjeta se ensancha: así
        «Expandir todo» no deja ninguna en dos columnas. */
@@ -591,7 +760,9 @@
       const card = head.closest(".message-card");
       if (!card) return;
       requestAnimationFrame(() => {
-        if (card.open) list._ancha = card;
+        /* «cerrando» sigue ocupando todas las columnas mientras se encoge */
+        const cerrando = card.classList.contains("cerrando");
+        if (card.open || cerrando) list._ancha = card;
         else if (list._ancha === card) list._ancha = null;
         programar(list, card.open ? card : null);
       });

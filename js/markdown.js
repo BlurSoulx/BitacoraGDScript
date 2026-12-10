@@ -113,13 +113,35 @@
 
   /* ------------------------------------------------------- inline y bloques */
 
+  /**
+   * Figura con una imagen del propio Markdown.
+   * Si venía envuelta en un enlace ([![descripción](imagen)](enlace)),
+   * se muestran las dos cosas: la imagen arriba y debajo el enlace,
+   * reutilizando la descripción y la URL que ya traía el enlace.
+   * @param {string} alt descripción de la imagen (ya escapada)
+   * @param {string} src dirección de la imagen
+   * @param {string} href dirección del enlace (vacío si no lo había)
+   */
+  function figure(alt, src, href) {
+    const img =
+      `<img class="md-fig-img" src="${src}" alt="${alt}" ` +
+      'loading="lazy" decoding="async">';
+    if (!href) return `<span class="md-figure">${img}</span>`;
+    const texto = alt || href;
+    const enlace =
+      `<a class="md-fig-link" href="${href}" target="_blank" ` +
+      `rel="noreferrer">${texto}</a>`;
+    return `<span class="md-figure">${img}${enlace}</span>`;
+  }
+
   /** Negritas, cursivas, código inline, imágenes y enlaces. */
   function inline(s) {
     return escapeHtml(cleanMarkdown(s))
-      // [![texto](imagen)](enlace) -> [texto](enlace)
-      .replace(/\[!\[([^\]]*)\]\([^)]*\)\]\(([^)]+)\)/g, "[$1]($2)")
-      // ![texto](imagen) -> [texto](imagen)
-      .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, "[$1]($2)")
+      // [![texto](imagen)](enlace) -> imagen con el enlace debajo
+      .replace(/\[!\[([^\]]*)\]\(([^)]+)\)\]\(([^)]+)\)/g, (_, t, i, h) =>
+        figure(t, i, h))
+      // ![texto](imagen) -> sólo la imagen
+      .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, t, i) => figure(t, i, ""))
       .replace(/`([^`]+)`/g, "<code>$1</code>")
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(/\*([^*]+)\*/g, "<em>$1</em>")
