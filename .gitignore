@@ -21,3 +21,11 @@ build/
 # Variables locales / secretos (no se usan en este proyecto)
 .env
 .env.*
+
+# Sólo el README se sube a GitHub: el resto de Markdown (el historial y las
+# exportaciones de los chats) se queda en local.
+*.md
+!README.md
+
+# capturas de pantalla: sólo para revisión local
+capturas/

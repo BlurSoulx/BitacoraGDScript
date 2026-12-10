@@ -418,14 +418,7 @@
     });
 
     const ancha = list._ancha;
-    /* «cerrando» cuenta como abierta: mientras la tarjeta se encoge sigue
-       mostrando todo el contenido, así que si volviera a una sola columna
-       el texto se estrecharía en vertical. */
-    const visible =
-      ancha &&
-      ancha.isConnected &&
-      (ancha.open || ancha.classList.contains("cerrando"));
-    if (!visible) {
+    if (!ancha || !ancha.isConnected || !ancha.open) {
       list._ancha = null;
       return;
     }
@@ -665,62 +658,11 @@
   });
 
   $("#collapse-all").addEventListener("click", () => {
-    const list = listaDeVista();
-    const ancha = list && list._ancha;
-    /* la que estaba abierta se marca ya como «cerrando» para que, mientras
-       se anima el cierre, siga ocupando todas las columnas (el reloj lo
-       pone y quita marcarCierre); si no, el texto se estrecharía */
-    if (ancha && ancha.open) ancha.classList.add("cerrando");
     tarjetasDeVista().forEach((d) => (d.open = false));
+    const list = listaDeVista();
+    if (list) list._ancha = null;
     programar(list);
   });
-
-  /* ------------------------------------------- animación de cierre */
-
-  /* Al abrir no hace falta nada: el CSS anima el crecimiento en cuanto la
-     tarjeta gana la clase [open]. Al cerrar, en cambio, el contenido del
-     <details> deja de estar montado en cuanto la tarjeta pierde [open] y
-     no queda nada que animar; por eso se la marca con la clase «cerrando»
-     durante los 400 ms que dura la animación, tiempo en el que el CSS
-     vuelve a montar el contenido y lo encoge. La clase se quita al
-     terminar o antes, si la tarjeta se vuelve a abrir. */
-  const relojesDeCierre = new WeakMap();
-
-  /* Quitar la marca cuando la tarjeta ya no se está cerrando (o cuando
-     termina la animación). */
-  function marcarCierre(tarjeta) {
-    if (!(tarjeta instanceof HTMLDetailsElement)) return;
-    const reloj = relojesDeCierre.get(tarjeta);
-    if (reloj) clearTimeout(reloj);
-    relojesDeCierre.delete(tarjeta);
-    tarjeta.classList.remove("cerrando");
-    if (tarjeta.open) return;
-    tarjeta.classList.add("cerrando");
-    relojesDeCierre.set(
-      tarjeta,
-      setTimeout(() => {
-        tarjeta.classList.remove("cerrando");
-        /* ya no ocupa todas las columnas: hay que volver a repartir la
-           rejilla como al abrir o cerrar con el ratón */
-        const list = tarjeta.closest("#lesson-list, #chat-list, #answer-list");
-        if (list) programar(list);
-      }, 400)
-    );
-  }
-
-  /* Señalar la cabecera que se va a plegar, ANTES de que el navegador
-     cambie el estado: si se esperara al evento «toggle» habría un fotograma
-     en el que el contenido ya ha desaparecido y la tarjeta salta. Se
-     comprueba además que el clic no vaya dirigido a un enlace o botón
-     dentro de la cabecera, porque ése no pliega nada; por si acaso, la
-     marca se retira sola si la tarjeta sigue abierta a los 600 ms. */
-  function marcarAntesDeClic(tarjeta) {
-    if (!tarjeta.open) return;
-    tarjeta.classList.add("cerrando");
-    setTimeout(() => {
-      if (tarjeta.open) tarjeta.classList.remove("cerrando");
-    }, 600);
-  }
 
   /* ------------------------------------------------ rejillas dinámicas */
 
@@ -734,23 +676,9 @@
        en la fase de captura. */
     list.addEventListener(
       "toggle",
-      (e) => {
-        marcarCierre(e.target);
-        programar(list);
-      },
+      () => programar(list),
       true
     );
-
-    /* Marca como «cerrando» la cabecera que se va a plegar con este clic
-       (ver «animación de cierre», más arriba). */
-    list.addEventListener("click", (e) => {
-      const resumen = e.target.closest("summary");
-      if (!resumen) return;
-      if (e.target.closest("a, button, input, select, textarea, label"))
-        return;
-      const tarjeta = resumen.closest("details");
-      if (tarjeta) marcarAntesDeClic(tarjeta);
-    });
 
     /* Sólo un clic del usuario decide qué tarjeta se ensancha: así
        «Expandir todo» no deja ninguna en dos columnas. */
@@ -760,9 +688,7 @@
       const card = head.closest(".message-card");
       if (!card) return;
       requestAnimationFrame(() => {
-        /* «cerrando» sigue ocupando todas las columnas mientras se encoge */
-        const cerrando = card.classList.contains("cerrando");
-        if (card.open || cerrando) list._ancha = card;
+        if (card.open) list._ancha = card;
         else if (list._ancha === card) list._ancha = null;
         programar(list, card.open ? card : null);
       });

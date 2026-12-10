@@ -208,10 +208,9 @@
   overflow-y: hidden;
 }
 
-/* Al abrirla la vista previa no desaparece de golpe: se encoge y se
-   oculta poco a poco con la animación de la sección 8, para que el alto
-   de la tarjeta no salte al empezar a crecer. */
-/* (ver «8. Animación de apertura y cierre de las tarjetas») */
+.message-card[open] .message-preview {
+  display: none;
+}
 
 /* indicador de expansión */
 .message-head::after {
@@ -232,7 +231,7 @@
   transition: transform 0.2s ease, background-color 0.15s ease;
 }
 
-.message-card:is([open], .cerrando) .message-head::after {
+.message-card[open] .message-head::after {
   background-image: linear-gradient(#8b9299, #8b9299);
   transform: rotate(180deg);
 }
@@ -259,7 +258,7 @@
 /* Al abrir, el texto no ocupa más que casi una pantalla: se lee dentro de
    la tarjeta y la página no se estira hacia abajo. Al llegar al final del
    contenido el desplazamiento sigue hacia la página. */
-.message-card:is([open], .cerrando) .message-body {
+.message-card[open] .message-body {
   max-height: calc(100vh - 150px);
   overflow-y: auto;
 }
@@ -277,7 +276,7 @@
   /* dos columnas: la de texto (como mucho 100ch) y el índice; si sobra
      ancho, el conjunto queda centrado en vez de dejar un hueco a la
      derecha de la tarjeta */
-  .message-card:is([open], .cerrando) .message-body {
+  .message-card[open] .message-body {
     max-width: none;
     display: grid;
     grid-template-columns: minmax(0, 100ch) minmax(240px, 300px);
@@ -286,7 +285,7 @@
   }
 
   /* queda pegado arriba mientras se recorre el texto de la tarjeta */
-  .message-card:is([open], .cerrando) .message-rail {
+  .message-card[open] .message-rail {
     display: block;
     position: sticky;
     top: 6px;
@@ -670,7 +669,7 @@
   transition: transform 0.2s ease, background-color 0.15s ease;
 }
 
-.answer-card:is([open], .cerrando) .answer-top::after {
+.answer-card[open] .answer-top::after {
   background-image: linear-gradient(#8b9299, #8b9299);
   transform: rotate(180deg);
 }
@@ -824,7 +823,7 @@
   font-family: var(--mono);
 }
 
-.feedback:is([open], .cerrando) summary::before {
+.feedback[open] summary::before {
   content: "− ";
 }
 
@@ -1111,7 +1110,7 @@
     linear-gradient(var(--g-icon), var(--g-icon));
 }
 
-#view-lessons .message-card:is([open], .cerrando) .message-head::after {
+#view-lessons .message-card[open] .message-head::after {
   background-image: linear-gradient(var(--g-icon), var(--g-icon));
 }
 
@@ -1267,139 +1266,4 @@
   .chat-seg {
     flex: 1 1 40%;
   }
-}
-
-/* --------------------------------------------------------------------------
-   8. Animación de apertura y cierre de las tarjetas
-   -------------------------------------------------------------------------- */
-
-/* Las tarjetas son elementos <details>: al pulsar la cabecera el navegador
-   mostraba u ocultaba el contenido de golpe. El contenido de un <details>
-   vive dentro de un contenedor interno, ::details-content, y su altura se
-   anima aquí con «keyframes» para que la tarjeta crezca y se encoge de
-   forma suave (lo mismo con las resoluciones y con los desplegables de
-   comentarios). Se usan animaciones y no transiciones porque el navegador
-   recrea ese contenedor al cambiar <details> de estado y las transiciones
-   no llegan a arrancar. En navegadores sin ::details-content todo esto se
-   ignora y las tarjetas siguen abriéndose y cerrándose como siempre. */
-
-/* Las animaciones necesitan poder interpolar la altura hasta «auto»: de 0
-   al alto del contenido. Se hereda, así que cubre el contenedor de la
-   tarjeta y también la vista previa. */
-.message-card,
-.answer-card,
-.feedback {
-  interpolate-size: allow-keywords;
-}
-
-/* Siempre recortado: mientras la tarjeta crece o se encoge, el contenido
-   no debe pintarse fuera de su sitio. */
-.message-card::details-content,
-.answer-card::details-content,
-.feedback::details-content {
-  overflow: clip;
-}
-
-/* Cerrada: altura 0. El contenido ni se monta (el navegador lo oculta por
-   su cuenta), así que las más de cien tarjetas de la lista no cuestan nada
-   de dibujar. Con la tarjeta abierta, en cambio, no se toca la altura: se
-   queda en «auto», que es la que le da el propio <details>. */
-.message-card:not([open])::details-content,
-.answer-card:not([open])::details-content,
-.feedback:not([open])::details-content {
-  block-size: 0;
-}
-
-/* Al abrir: la tarjeta gana la clase [open], el navegador monta el
-   contenido y arranca el crecimiento desde 0 hasta su alto final. */
-@keyframes tarjeta-abre {
-  from {
-    block-size: 0;
-  }
-
-  to {
-    block-size: auto;
-  }
-}
-
-/* Al cerrar: el contenido dejaría de estar montado en cuanto la tarjeta
-   pierde [open], así que app.js la marca con la clase «cerrando» durante
-   los 340 ms que dura la animación y, mientras tanto, se vuelve a montar
-   (recortado a la altura que se veía) para poder encogerlo. */
-@keyframes tarjeta-cierra {
-  from {
-    block-size: auto;
-  }
-
-  to {
-    block-size: 0;
-  }
-}
-
-/* «both»: cuando termina, el valor final se queda guardado; si no, la
-   tarjeta volvería al estilo normal y el contenido colapsaría de golpe
-   justo al final de la animación. */
-.message-card[open]::details-content,
-.answer-card[open]::details-content,
-.feedback[open]::details-content {
-  animation: tarjeta-abre 0.34s cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
-.message-card.cerrando::details-content,
-.answer-card.cerrando::details-content,
-.feedback.cerrando::details-content {
-  content-visibility: visible;
-  animation: tarjeta-cierra 0.34s cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-
-/* El texto que crece dentro no debe fundirse al encogerse: se queda fijo y
-   sólo cambia de tamaño con la tarjeta. */
-.message-card.cerrando .message-body,
-.answer-card.cerrando .answer-content {
-  animation: none;
-}
-
-/* ------------------------------------------------ vista previa y cabecera */
-
-/* La vista previa sólo se ve con la tarjeta cerrada. Si desapareciera de
-   golpe al abrirla (o apareciera de golpe al cerrarla), el alto de la
-   tarjeta daría un salto justo cuando empieza la animación: así encoge y
-   crece al mismo tiempo que el contenido, y el conjunto baja y sube de
-   forma suave. Aquí sí sirven las transiciones, porque la vista previa es
-   un elemento normal (la de ::details-content no llega a arrancar). */
-.message-preview {
-  --plegado: 0.34s cubic-bezier(0.4, 0, 0.2, 1);
-  transition:
-    height var(--plegado),
-    margin-top var(--plegado),
-    padding-top var(--plegado),
-    padding-bottom var(--plegado),
-    border-top-width var(--plegado),
-    border-bottom-width var(--plegado),
-    opacity var(--plegado);
-}
-
-/* Al abrir manda ésta, que además retrasa visibility: la vista previa
-   sigue visible mientras se encoge y sólo se oculta del todo al terminar
-   (así desaparece también del árbol de accesibilidad). Al cerrar manda la
-   regla de arriba, sin retraso: reaparece enseguida y crece mientras la
-   tarjeta se encoge. */
-.message-card[open] .message-preview {
-  height: 0;
-  margin-top: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  border-top-width: 0;
-  border-bottom-width: 0;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    height var(--plegado),
-    margin-top var(--plegado),
-    padding-top var(--plegado),
-    padding-bottom var(--plegado),
-    border-top-width var(--plegado),
-    border-bottom-width var(--plegado),
-    opacity var(--plegado),
-    visibility 0s 0.34s;
 }
